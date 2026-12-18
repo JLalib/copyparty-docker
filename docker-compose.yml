@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  copyparty:
+    image: copyparty/ac:latest
+    container_name: copyparty
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - PRTY_CONFIG=/config/copyparty.conf
+      - TZ=${TZ:-Europe/Madrid}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+    volumes:
+      - ${CONFIG_PATH:-./config}:/config
+      - ${DATA_PATH:-/mnt/data}:/data:ro
+      - ${UPLOADS_PATH:-/mnt/uploads}:/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3923/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  default:
+    name: copyparty-net
+    external: false
